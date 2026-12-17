@@ -1,31 +1,49 @@
 import * as THREE from 'three';
-import { createSlosh, stepSlosh, surfaceHeight } from './casting-fluid.ts';
+import { createSlosh, moldHeight, stepSlosh, surfaceHeight } from './casting-fluid.ts';
 
 /** Small, bounded surface motion for the explanatory cutaway. */
-export function createSteelSurface(parent: THREE.Group, width: number, depth: number, level: number, thickness: number, material: THREE.MeshStandardMaterial) {
+export function createSteelSurface(parent: THREE.Group, width: number, depth: number, level: number, thickness: number, material: THREE.ShaderMaterial, mold = false) {
   const slosh = createSlosh();
-  const geometry = new THREE.BoxGeometry(width, thickness, depth, 64, 1, 12);
+  const geometry = new THREE.BoxGeometry(width, thickness, depth, mold ? 112 : 64, mold ? 3 : 1, 12);
   const positions = geometry.getAttribute('position') as THREE.BufferAttribute;
   positions.setUsage(THREE.DynamicDrawUsage);
+  // Fold the front of the mold section back under the moving lip so the
+  // nozzle and bubbles stay exposed. No flat fill can protrude through a trough.
+  const immersion = new Float32Array(positions.count);
+  for (let i = 0; i < positions.count; i++) {
+    const layer = Math.round((.5 - positions.getY(i)/thickness) * geometry.parameters.heightSegments);
+    if (mold && layer >= 2) positions.setZ(i, -depth/2 + .12 * (positions.getZ(i)/depth + .5));
+    immersion[i] = layer === 0 ? 0 : layer === geometry.parameters.heightSegments ? thickness : .033;
+    positions.setY(i, thickness / 2 - immersion[i]);
+  }
+  geometry.setAttribute('immersion', new THREE.BufferAttribute(immersion, 1));
   const base = Float32Array.from(positions.array);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'steel-surface';
   mesh.position.y = level - thickness / 2;
   mesh.receiveShadow = true;
   parent.add(mesh);
-  const heightAt = (x: number, z: number, seconds: number) => level + surfaceHeight(x, z, seconds, width / 2, depth / 2, slosh);
+  let wet = 0;
+  const heightAt = (x: number, z: number, seconds: number) => level + (mold
+    ? moldHeight(x, z, seconds, wet)
+    : surfaceHeight(x, z, seconds, width / 2, depth / 2, slosh));
   return {
     mesh, slosh, heightAt,
-    update(seconds: number, dt: number) {
+    update(seconds: number, dt: number, water = 0) {
+      // The wash reaches the free surface only near the top of the mold.
+      wet = THREE.MathUtils.smoothstep(water, .88, .99);
+      material.uniforms.uWater.value = water;
+      material.uniforms.uTime.value = seconds;
       stepSlosh(slosh, dt);
       for (let i = 0; i < positions.count; i++) {
-        if (base[i * 3 + 1] > 0) positions.setY(i, thickness / 2 + heightAt(base[i * 3], base[i * 3 + 2], seconds) - level);
+        if (immersion[i] < thickness - .001) positions.setY(i, base[i * 3 + 1] + heightAt(base[i * 3], base[i * 3 + 2], seconds) - level);
       }
       positions.needsUpdate = true;
       geometry.computeVertexNormals();
       // Include the maximum permitted displacement in raycast/culling bounds.
       geometry.computeBoundingSphere();
       geometry.computeBoundingBox();
+      return wet;
     },
   };
 }
@@ -43,7 +61,7 @@ export function createSurfaceSparks(parent: THREE.Group, surfaces: ReturnType<ty
   const dummy = new THREE.Object3D(), color = new THREE.Color(), velocity = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const random = (n: number) => { const f = Math.sin(n * 127.1 + 31.7) * 43758.5453; return f - Math.floor(f); };
   return {
-    update(seconds: number, visible: boolean) {
+    update(seconds: number, visible: boolean, water: number) {
       mesh.visible = visible;
       if (!visible) return;
       for (let i = 0; i < count; i++) {
@@ -64,7 +82,8 @@ export function createSurfaceSparks(parent: THREE.Group, surfaces: ReturnType<ty
         dummy.position.set(x + vx * age, y + .015, z + vz * age);
         velocity.set(vx, vy - 3 * age, vz).normalize();
         dummy.quaternion.setFromUnitVectors(up, velocity);
-        const fade = alive ? Math.pow(1 - age / lifetime, .65) : 0;
+        const heat = i % surfaces.length === 0 ? 1 : 1 - THREE.MathUtils.smoothstep(water, .88, .97);
+        const fade = alive ? Math.pow(1 - age / lifetime, .65) * heat : 0;
         dummy.scale.set(.009 * fade, (.028 + random(i) * .025) * fade, .009 * fade);
         dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
         color.setRGB(1, .38 + fade * .45, .08 + fade * .4).multiplyScalar(fade);

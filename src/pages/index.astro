@@ -1,172 +1,143 @@
 ---
 import "../styles/global.css";
+import { storyChapters, profileStop } from '../scripts/casting-story';
 
 const team = [
-  {
-    role: "Principal Investigator",
-    name: "Dr. Mira Patel",
-    hue: "#ff8b33",
-    accent: "#147a8a",
-    bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer flow visualization, mold physics, and transport modeling guide the lab's research."
-  },
-  {
-    role: "Lab Manager",
-    name: "Jordan Lee",
-    hue: "#58c8df",
-    accent: "#d18436",
-    bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua in the water-model facility."
-  },
-  {
-    role: "Doctoral Researcher",
-    name: "Samira Chen",
-    hue: "#90c66a",
-    accent: "#263746",
-    bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum measurements, dye traces, and particle tracking support new casting designs."
-  },
-  {
-    role: "Graduate Student",
-    name: "Noah Williams",
-    hue: "#9c8bff",
-    accent: "#ff7a1f",
-    bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur vel sem at magna port-angle studies and full-scale flow experiments."
-  },
-  {
-    role: "Graduate Student",
-    name: "Aisha Khan",
-    hue: "#f0c74f",
-    accent: "#0f6474",
-    bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vitae lacus imaging analysis, turbulence metrics, and validation datasets."
-  },
-  {
-    role: "Undergraduate Researcher",
-    name: "Evan Brooks",
-    hue: "#f58aa4",
-    accent: "#405160",
-    bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam erat volutpat with rapid prototyping, test sections, and experimental repeatability."
-  },
-  {
-    role: "Visiting Scholar",
-    name: "Priya Nair",
-    hue: "#72d3a2",
-    accent: "#97491f",
-    bio: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas collaborates on SEN geometry, caster scale-up, and water-to-steel similarity."
-  }
+  ['Dr. Mira Patel', 'Principal Investigator', 'Flow visualization, mold physics and transport modeling'],
+  ['Jordan Lee', 'Lab Manager', 'Water model facilities and laboratory operations'],
+  ['Samira Chen', 'Doctoral Researcher', 'Dye tracing and particle tracking in the mold'],
+  ['Noah Williams', 'Graduate Student', 'Nozzle port angles and full-scale flow experiments'],
+  ['Aisha Khan', 'Graduate Student', 'Image analysis, turbulence measurements and validation'],
+  ['Evan Brooks', 'Undergraduate Researcher', 'Rapid prototyping and experimental repeatability'],
+  ['Priya Nair', 'Visiting Scholar', 'Nozzle geometry, scale-up and water-to-steel similarity'],
 ];
-
-const socialLinks = ["GitHub", "LinkedIn", "Scholar"];
+const chapters = storyChapters(team.length);
+const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
-
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Explore continuous casting with ASPIRE Labs. From molten steel and mold flow to the finished slab." />
-    <meta name="theme-color" content="#0b1012" />
+    <meta name="description" content="ASPIRE Labs uses water models to study bubble motion and molten steel flow in continuous casting molds. Follow the process and meet the researchers." />
+    <meta name="theme-color" content="#0b0d0f" />
     <title>ASPIRE Labs — The science inside steel</title>
   </head>
   <body>
-    <a class="skip-link" href="#team">Skip the casting experience</a>
+    <a class="skip-link" href="#team">Skip to the research team</a>
     <header class="site-header">
       <a class="brand" href="#casting" aria-label="ASPIRE Labs home">
-        <svg viewBox="0 0 40 42" fill="none" aria-hidden="true"><path d="M3 36 19 5h4l15 31H27l-7-16-8 16Z" fill="currentColor"/><path d="m14 29 6-5 6 5-6 5Z" fill="#ff793f"/></svg>
-        <span><span class="brand-name">ASPIRE LABS</span><span class="brand-sub">Materials. Motion. Discovery.</span></span>
+        <svg viewBox="0 0 40 38" fill="none" aria-hidden="true"><path d="M0 35 17 2h6l17 33H29L20 16l-9 19Z" fill="currentColor"/><path d="m14 34 6-11 6 11Z" fill="#ff6b2b"/></svg>
+        <span>ASPIRE <b>LABS</b></span>
       </a>
-      <nav class="header-links" aria-label="Main navigation"><a href="#casting">The process</a><a href="#team">Our people</a></nav>
-      <span class="header-note">CONTINUOUS CASTING RESEARCH</span>
+      <nav class="header-links" aria-label="Main navigation">
+        <a href="#water">Research</a><a href="#team">Our people</a>
+      </nav>
+      <button class="motion-toggle" type="button" aria-label="Pause motion" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z"/><path class="play" d="M3 1v14l12-7z"/></svg>
+        <span>Pause motion</span>
+      </button>
     </header>
-    <main>
-      <section class="scroll-track" id="casting" aria-label="Interactive continuous casting story">
-        <div class="stage">
-          <div class="scene-viewport" id="casting-viewport">
-            <canvas id="casting-canvas" role="img" aria-label="Three-dimensional continuous casting line with tundish, copper mold, near-wall bubble tracers, curved roller segments, safety railings and a glowing ASPIRE LABS slab."></canvas>
-            <div class="scene-fallback" role="img" aria-label="Casting process: tundish feeds a mold, the strand cools and exits onto rollers.">
-              <span>TUNDISH</span><i></i><span>COPPER MOLD</span><i></i><span>COOLING &amp; WITHDRAWAL</span><i></i><strong>ASPIRE LABS / STEEL SLAB</strong>
-              <p class="fallback-message">Preparing the casting line…</p>
-            </div>
+    <main class="scroll-track">
+      <div class="waypoints" aria-hidden="true">
+        {chapters.map(ch => <div id={ch.id} style={`top: ${ch.stop * 100}%`}></div>)}
+        {team.map((_, i) => <div id={`person-${i}`} style={`top: ${profileStop(i, team.length) * 100}%`}></div>)}
+      </div>
+      <section class="stage" aria-label="Interactive continuous casting story">
+        <div class="scene-viewport" id="casting-viewport">
+          <div class="backdrop"></div>
+          <canvas id="casting-canvas" role="img" aria-label="Continuous casting cutaway. Twin jets carry gas bubbles to the narrow walls. Rising bubbles reach the surface and descending bubbles pop at the walls. The water model reveals their outlines in a backlit shadowgraph."></canvas>
+          <div class="scene-fallback">
+            <span>Tundish</span><i></i><span>Copper mold</span><i></i><span>Cooling rolls</span><i></i><strong>Steel slab</strong>
+            <p class="fallback-message">Loading the casting line…</p>
           </div>
-          <div class="scene-meta"><span class="status-dot"></span> <span id="scene-view-label">01 / FRONT ELEVATION</span></div>
-          <div class="scene-number" aria-hidden="true">AS / CC—01</div>
-          <div class="story-copy">
-            <article class="story-panel" data-chapter="0">
-              <p class="eyebrow">FROM LIQUID TO POSSIBILITY</p>
-              <h1>The science<br/>inside <span class="accent">steel.</span></h1>
-              <div class="story-rule"></div>
-              <p class="story-description">Extraordinary materials begin with the flow. Step inside the continuous casting process with ASPIRE Labs.</p>
-              <p class="scroll-hint">SCROLL TO FOLLOW THE STEEL <span aria-hidden="true">↓</span></p>
-            </article>
-            <article class="story-panel" data-chapter="1" aria-hidden="true" inert>
-              <p class="eyebrow">01 / INSIDE THE MOLD</p>
-              <h2>A small flow.<br/><span class="accent">A lasting effect.</span></h2>
-              <div class="story-rule"></div>
-              <p class="story-description">Steel leaves the submerged entry nozzle and meets the narrow walls. Rising bubbles follow the wall to the surface; descending bubbles cling to the shell just below impact and disappear.</p>
-              <p class="story-index">BUBBLE CAPTURE / SECTION VIEW</p>
-            </article>
-            <article class="story-panel" data-chapter="2" aria-hidden="true" inert>
-              <p class="eyebrow">02 / SHAPING THE STRAND</p>
-              <h2>Heat gives way<br/>to <span class="accent">structure.</span></h2>
-              <div class="story-rule"></div>
-              <p class="story-description">A solid shell forms against the cooled copper mold. Supporting rolls guide the strand through the cooling zone and into the horizontal runout.</p>
-              <p class="story-index">SOLIDIFICATION / GUIDED WITHDRAWAL</p>
-            </article>
-            <article class="story-panel" data-chapter="3" aria-hidden="true" inert>
-              <p class="eyebrow">03 / THE ROLLOUT</p>
-              <h2>Research.<br/>Made <span class="accent">real.</span></h2>
-              <div class="story-rule"></div>
-              <p class="story-description">From the motion inside the mold to the slab on the roller table. A continuous journey, brought into perspective.</p>
-              <p class="story-index">ASPIRE LABS / CONTINUOUS DISCOVERY</p>
-            </article>
-          </div>
-          <p class="scene-caption"><span id="scene-detail">TUNDISH → SUBMERGED ENTRY NOZZLE</span><br/><span class="caption-muted">Illustrative process model · not to scale</span></p>
-          <div class="scene-controls">
-            <nav class="chapter-nav" aria-label="Casting chapters">
-              <button type="button" data-jump="0" aria-current="step" aria-label="Go to overview">00 <span class="chapter-name">Overview</span></button>
-              <button type="button" data-jump="0.29" aria-label="Go to mold flow">01 <span class="chapter-name">Mold flow</span></button>
-              <button type="button" data-jump="0.59" aria-label="Go to cooling">02 <span class="chapter-name">Cooling</span></button>
-              <button type="button" data-jump="0.94" aria-label="Go to rollout">03 <span class="chapter-name">Rollout</span></button>
-            </nav>
-            <button class="motion-toggle" type="button" aria-pressed="false">Pause motion <span aria-hidden="true">Ⅱ</span></button>
-          </div>
-          <div class="scroll-meter" aria-hidden="true"><div class="scroll-meter__bar"></div></div>
         </div>
-      </section>
-      <section class="team-section" id="team" aria-labelledby="team-heading">
-        <div class="section-heading"><div><p class="eyebrow">THE PEOPLE BEHIND THE PROCESS</p><h2 id="team-heading">Curiosity drives us.</h2></div><p>Meet ASPIRE Labs.</p></div>
-        <div class="team-grid">
-            {
-              team.map((member, index) => (
-                <article class="team-card" data-card-index={index}>
-                  <header class="team-card__header">
-                    <h3>{member.name}</h3>
-                    <p class="team-card__role">{member.role}</p>
-                  </header>
-                  <svg viewBox="0 0 120 120" role="img" aria-label={`${member.name} placeholder portrait`}>
-                    <rect width="120" height="120" fill={member.hue} />
-                    <circle cx="94" cy="22" r="30" fill={member.accent} opacity="0.28" />
-                    <circle cx="30" cy="96" r="42" fill="#fff6e9" opacity="0.24" />
-                    <path d="M31 104 C34 78 48 65 61 65 C75 65 89 78 92 104 Z" fill={member.accent} />
-                    <circle cx="61" cy="47" r="23" fill="#ffe0bd" />
-                    <path d="M38 43 C42 20 82 19 86 43 C75 33 53 33 38 43 Z" fill="#26323c" />
-                    <circle cx="53" cy="48" r="3" fill="#17202a" />
-                    <circle cx="69" cy="48" r="3" fill="#17202a" />
-                    <path d="M53 58 Q61 64 70 58" fill="none" stroke="#9c4f39" stroke-linecap="round" stroke-width="3" />
-                  </svg>
-                  <p class="team-card__bio">{member.bio}</p>
-                  <div class="team-card__links" aria-label={`${member.name} links`}>
-                    {socialLinks.map((label) => (
-                      <a href="#" aria-label={`${member.name} ${label}`}>
-                        {label}
-                      </a>
-                    ))}
-                  </div>
+        <div class="story">
+          <article class="intro">
+            <p class="eyebrow">Continuous casting research</p>
+            <h1>The science <br/>inside <em>steel.</em></h1>
+          </article>
+          <article class="chapter" aria-hidden="true">
+            <p class="eyebrow">Inside the mold</p>
+            <h2>Double-roll flow</h2>
+            <p>Two jets drive upper and lower rolls in the steel. Rising bubbles reach the meniscus, where a layer of slag dampens the waves.</p>
+          </article>
+          <article class="chapter" aria-hidden="true">
+            <p class="eyebrow">Our research</p>
+            <h2>The water model</h2>
+            <p>We use water to model the flow of steel. Without a slag layer, the surface moves more freely. Backlighting reveals the bubbles as dark outlines in a shadowgraph.</p>
+          </article>
+          <article class="characterization" aria-hidden="true">
+            <div class="chapter">
+              <p class="eyebrow">Shadowgraph imaging</p>
+              <h2>Bubble characterization</h2>
+              <p>A bubble changes shape as it moves. We trace its outline to measure its width and height, then follow it from frame to frame.</p>
+            </div>
+            <figure class="rim-trace">
+              <svg viewBox="0 0 244 186" fill="none" role="img" aria-label="One bubble from Test 2, approximately 26 pixels wide by 18 pixels high">
+                <g stroke="currentColor" stroke-width=".8">
+                  <path opacity=".47" stroke-dasharray="3 4" d="M32 27v130M188 27v130M26 44h187M26 152h187"/>
+                  <path d="M32 29H188m-156-5v10m156-10v10M207 44v108m-5-108h10m-10 108h10"/>
+                  <path d="M104 98h12m-6-6v12" opacity=".55"/>
+                </g>
+                <g fill="currentColor" text-anchor="middle" font-size="13">
+                  <text x="110" y="18">≈ 26 px</text>
+                  <text transform="translate(224 98) rotate(-90)">≈ 18 px</text>
+                </g>
+                <!-- Test2 frame 0. Darkest rim sample at 32 angles around (2830,642)
+                     in the native 5320 × 4600 image, in pixels relative to that point. -->
+                <polygon class="contour" transform="translate(104 116) scale(6)" stroke="currentColor"
+                  stroke-width=".48" stroke-linejoin="round" pathLength="1"
+                  points="13,0 11,2 9,4 7,4 6,6 3,5 2,5 1,5 0,5 -1,5 -2,5 -3,4 -4,4 -6,4 -8,3 -10,2 -12,0 -12,-2 -12,-5 -11,-7 -9,-9 -7,-11 -5,-11 -2,-12 0,-11 2,-11 4,-10 7,-10 9,-9 11,-7 12,-5 14,-3"/>
+              </svg>
+              <figcaption>Test 2 · 44 Hz <span>Single bubble outline</span></figcaption>
+            </figure>
+          </article>
+          <section class="profiles" aria-label="Our people" aria-hidden="true" inert>
+            <p class="eyebrow">Our people</p>
+            <div class="profile-stack" aria-live="polite">
+              {team.map(([name, role, topic]) =>
+                <article aria-hidden="true">
+                  <p class="role">{role}</p>
+                  <h2>{name}</h2>
+                  <p>{topic}</p>
                 </article>
-              ))
-            }
-
+              )}
+            </div>
+            <div class="profile-controls">
+              <a href="#characterization" aria-label="Previous profile">←</a>
+              <span><b>01</b> / {number(team.length - 1)}</span>
+              <a href="#person-1" aria-label="Next profile">→</a>
+            </div>
+          </section>
+          <article class="chapter" aria-hidden="true">
+            <p class="eyebrow">Secondary cooling</p>
+            <h2>Forming the strand</h2>
+            <p>The steel forms a solid shell against the cooled mold. Rows of rollers support the strand as it bends toward the table.</p>
+          </article>
+          <article class="chapter" aria-hidden="true">
+            <p class="eyebrow">Rollout</p>
+            <h2>The steel slab</h2>
+            <p>The strand straightens and leaves the caster. Cut to length, the slab travels along the roller table.</p>
+            <a class="restart" href="#casting">Back to the start ↑</a>
+          </article>
+        </div>
+        <div class="scene-controls">
+          <a class="scroll-hint" href="#mold">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+            <span>Scroll to explore</span>
+          </a>
+          <nav class="chapter-nav" aria-label="Casting chapters">
+            {chapters.map((ch, i) => (
+              <a href={`#${ch.id}`} data-start={ch.start} data-stop={ch.stop} aria-current={i === 0 ? 'step' : undefined} aria-label={ch.id === 'characterization' ? 'Bubble characterization' : ch.name}>
+                <span>{number(i)}</span><b>{ch.name}</b>
+              </a>
+            ))}
+          </nav>
+          <div class="scroll-meter" aria-hidden="true"></div>
         </div>
       </section>
     </main>
-    <footer><a class="brand-name" href="#casting">ASPIRE LABS</a><span>Continuous casting flow research</span><a href="#casting">Back to the process ↑</a></footer>
     <script>
       import { initCastingExperience } from '../scripts/casting-scene';
       initCastingExperience();
