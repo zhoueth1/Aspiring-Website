@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { storyChapters, profileStop } from '../scripts/casting-story';
+import { storyChapters, profileStop, storyEnd } from '../scripts/casting-story';
 
 const team = [
   ['Dr. Mira Patel', 'Principal Investigator', 'Flow visualization, mold physics and transport modeling'],
@@ -19,7 +19,7 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="ASPIRE Labs uses water models to study bubble motion and molten steel flow in continuous casting molds. Follow the process and meet the researchers." />
+    <meta name="description" content="ASPIRE Labs uses water models to study bubble motion and molten steel flow in continuous casting molds. Follow steel from the caster to the hot-dip galvanizing line." />
     <meta name="theme-color" content="#0b0d0f" />
     <title>ASPIRE Labs — The science inside steel</title>
   </head>
@@ -40,13 +40,14 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
     </header>
     <main class="scroll-track">
       <div class="waypoints" aria-hidden="true">
-        {chapters.map(ch => <div id={ch.id} style={`top: ${ch.stop * 100}%`}></div>)}
-        {team.map((_, i) => <div id={`person-${i}`} style={`top: ${profileStop(i, team.length) * 100}%`}></div>)}
+        {chapters.map(ch => <div id={ch.id} style={`top: ${ch.stop / storyEnd * 100}%`}></div>)}
+        {team.map((_, i) => <div id={`person-${i}`} style={`top: ${profileStop(i, team.length) / storyEnd * 100}%`}></div>)}
       </div>
       <section class="stage" aria-label="Interactive continuous casting story">
         <div class="scene-viewport" id="casting-viewport">
           <div class="backdrop"></div>
-          <canvas id="casting-canvas" role="img" aria-label="Continuous casting cutaway. Twin jets carry gas bubbles to the narrow walls. Rising bubbles reach the surface and descending bubbles pop at the walls. The water model reveals their outlines in a backlit shadowgraph."></canvas>
+          <canvas id="casting-canvas" role="img" aria-label="Continuous casting cutaway. Twin jets carry gas bubbles to the narrow walls. Rising bubbles reach the surface and descending bubbles pop at the walls. The water model reveals their outlines in a backlit shadowgraph. Rolling stands thin the slab into strip. A coil car delivers the coil to a galvanizing line where the strip rises from molten zinc between air knives."></canvas>
+          <div class="knife-label" aria-hidden="true">Air knives</div>
           <div class="scene-fallback">
             <span>Tundish</span><i></i><span>Copper mold</span><i></i><span>Cooling rolls</span><i></i><strong>Steel slab</strong>
             <p class="fallback-message">Loading the casting line…</p>
@@ -119,6 +120,26 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
             <p class="eyebrow">Rollout</p>
             <h2>The steel slab</h2>
             <p>The strand straightens and leaves the caster. Cut to length, the slab travels along the roller table.</p>
+          </article>
+          <article class="chapter" aria-hidden="true">
+            <p class="eyebrow">Hot rolling</p>
+            <h2>From slab to strip</h2>
+            <p>Each pair of work rolls squeezes the hot steel thinner. As the strip lengthens, it moves faster through the mill.</p>
+          </article>
+          <article class="chapter" aria-hidden="true">
+            <p class="eyebrow">Coiling</p>
+            <h2>Winding the strip</h2>
+            <p>Pinch rolls guide the strip onto a rotating mandrel. Each turn adds another layer to the coil.</p>
+          </article>
+          <article class="chapter" aria-hidden="true">
+            <p class="eyebrow">Coil handling</p>
+            <h2>Changing lines</h2>
+            <p>A coil car lifts the coil from the winding reel and carries it to the payoff reel. The strip now unwinds from the top.</p>
+          </article>
+          <article class="chapter" aria-hidden="true">
+            <p class="eyebrow">Hot-dip galvanizing</p>
+            <h2>Controlling the coating</h2>
+            <p>The strip turns beneath molten zinc and rises between two air knives. We study how their jets wipe excess zinc back into the bath and control the coating on each face.</p>
             <a class="restart" href="#casting">Back to the start ↑</a>
           </article>
         </div>

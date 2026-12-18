@@ -5,6 +5,20 @@ export const characterizationStart = .38;
 export const peopleStart = .463;
 export const peopleEnd = .707;
 export const rolloutStart = .927;
+export const storyEnd = 1.64;
+export const processingChapters = [
+  { id: 'rolling', name: 'Rolling', start: 1.012, stop: 1.11 },
+  { id: 'coiling', name: 'Coiling', start: 1.126, stop: 1.218 },
+  { id: 'transfer', name: 'Transfer', start: 1.232, stop: 1.295 },
+  { id: 'galvanizing', name: 'Galvanizing', start: 1.37, stop: storyEnd },
+];
+
+export function processingProgress(p: number, reduced: boolean) {
+  if (!reduced) return p;
+  let stop = 1;
+  for (const chapter of processingChapters) if (p >= chapter.start) stop = chapter.stop;
+  return stop;
+}
 export const profileStop = (index: number, count: number) =>
   peopleStart + (index + .5) * (peopleEnd - peopleStart) / count;
 
@@ -17,6 +31,7 @@ export function storyChapters(count: number) {
     { id: 'team', name: 'People', start: peopleStart, stop: profileStop(0, count) },
     { id: 'cooling', name: 'Cooling', start: peopleEnd, stop: .894 },
     { id: 'rollout', name: 'Rollout', start: rolloutStart, stop: 1 },
+    ...processingChapters,
   ];
 }
 

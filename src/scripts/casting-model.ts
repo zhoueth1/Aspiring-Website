@@ -189,7 +189,7 @@ export function buildCaster() {
   }
   for (const x of [-2.95, 2.95]) {
     beam(x, 4.1, -.75, 8.15);
-    box(x, 7.845, 0, .5, .25, 2.5, materials.steel);
+    box(x, 7.845, -.16, .5, .25, 2.18, materials.steel);
   }
   box(0, 7.87, -.75, 6.3, .32, .34, materials.steel);
   rod([-2.8, 3.5, -.75], [2.8, 7.8, -.75], .065, materials.dark);
@@ -256,7 +256,7 @@ export function buildCaster() {
     box(x(4.6),3.8,-1.63,.24,7.6,.26,materials.dark);
     box(x(4.425),7.83,-.62,.85,.22,1.84,materials.dark);
     railing([x(4),7.75,.32],[x(4.8),7.75,.32]);
-    box(x(4.37),7.82,.41,.86,.17,.08,materials.yellow);
+    box(x(4.4),7.82,.41,.8,.17,.08,materials.yellow);
     rod([x(4.47),8.41,-1.18],[x(4.47),7.94,-1.18],.095,materials.steel,structure,22);
     for (const y of [8.17,8.41]) {
       rod([x(3.7),y,-1.18],[x(4.47),y,-1.18],.095,materials.steel,structure,22);
@@ -305,7 +305,7 @@ export function buildCaster() {
     for (const side of [-1, 1]) {
       const y = p.y + normal.y * offset * side, z = p.z + normal.z * offset * side;
       const roller = rod([-1.82, y, z], [1.82, y, z], radius, materials.steel, root, 24);
-      rollers.push({ mesh: roller, direction: side });
+      rollers.push({ mesh: roller, direction: -side });
       for (const x of [-1.87, 1.87]) {
         box(x, y, z, .21, .36, .32, materials.dark).rotation.x = angle;
         rod([x - .14, y, z], [x + .14, y, z], .1, materials.edge);
@@ -323,7 +323,9 @@ export function buildCaster() {
   const cutFace = new THREE.Mesh(new THREE.PlaneGeometry(3, SLAB_THICKNESS), materials.black);
   cutFace.position.set(0, SLAB_Y, CUT_Z - .005);
   structure.add(cutFace);
-  box(0,1.4,CUT_Z,3.52,.58,1.08,materials.dark);
+  // Leave the pinch roller a cavity inside its guard.
+  box(0,1.578,CUT_Z,3.52,.224,1.08,materials.dark);
+  box(0,1.288,CUT_Z+.376,3.52,.356,.328,materials.dark);
   box(0,1.56,standFront,3.56,.19,.07,materials.steel);
   box(0,1.165,standFront,3.42,.09,.04,materials.edge);
   for (const side of [-1,1]) {
@@ -336,20 +338,21 @@ export function buildCaster() {
 
   // Roller table, drive motors, bearings, foundation and inspection walkways.
   for (let z = 4.5; z <= 11.4; z += .62) {
-    const roller = rod([-1.9, .56, z], [1.9, .56, z], .225, materials.steel, root, 24);
-    rollers.push({ mesh: roller, direction: -1 });
+    const roller = rod([-1.85, .56, z], [1.85, .56, z], .23, materials.steel, root, 32);
+    rollers.push({ mesh: roller, direction: 1 });
     for (const x of [-1.98, 1.98]) box(x, .56, z, .26, .45, .48, materials.dark);
     rod([2.1, .56, z], [2.43, .56, z], .15, materials.edge);
     box(2.55, .56, z, .35, .31, .29, materials.dark);
     if (Math.round((z - 4.5) / .62) % 2 === 0) {
-      for (const x of [-1.9, 1.9]) beam(x, .17, z, .34);
-      for (let x = -1.4; x < 1.6; x += .45) rod([x, .56, z], [x + .055, .56, z], .23, materials.edge, structure, 24);
+      for (const x of [-1.9, 1.9]) beam(x, .06, z, .12);
+      for (const x of [-1.76,1.7]) rod([x, .56, z], [x+.06, .56, z], .241, materials.edge, structure, 32);
     }
   }
-  for (const x of [-2, 2]) box(x, .27, 7.9, .22, .3, 7.8, materials.steel);
-  for (const x of [-3.05, 3.05]) {
-    box(x, .24, 6.1, 1.05, .14, 11, materials.grate);
-    railing([x + Math.sign(x) * .52, .3, 1], [x + Math.sign(x) * .52, .3, 11.6]);
+  for (const x of [-2, 2]) box(x, .2275, 7.965, .22, .215, 7.38, materials.steel);
+  for (const x of [-3.35, 3.35]) {
+    box(x, .24, 6.1, 1.23, .14, 11, materials.grate);
+    const outside=x+Math.sign(x)*.59;
+    railing([outside,.31,x<0?7.94:1],[outside,.31,11.6]);
     for (let z = 1; z < 11.6; z += 1.5) box(x, .1, z, .75, .23, .16, materials.dark);
   }
   // Elevated service decks and access stair, with real guardrails and kick plates.
@@ -359,11 +362,14 @@ export function buildCaster() {
     railing([x - .6, 7.75, -1.5], [x + .6, 7.75, -1.5]);
     beam(x, 3.8, -1.3, 7.6);
   }
-  for (let i = 0; i < 19; i++) box(-3.35, .4 + i * .385, 7.25 - i * .35, 1.05, .1, .35, materials.grate);
-  for (const x of [-3.92, -2.78]) {
-    rod([x, 1.2, 7.25], [x, 8.15, .95], .04, materials.yellow);
-    rod([x, .4, 7.25], [x, 7.45, .85], .08, materials.steel);
-    for (let i = 0; i < 19; i += 3) rod([x, .4 + i * .385, 7.25 - i * .35], [x, 1.2 + i * .385, 7.25 - i * .35], .035, materials.yellow);
+  // The stair meets the leading edge of the deck, clear of the carriage.
+  const stairZ = (i:number)=>1.675+(18-i)*.35;
+  const stairY = (i:number)=>.455+i*.382;
+  for (let i=0;i<19;i++) box(-3.35,stairY(i),stairZ(i),1.05,.1,.35,materials.grate);
+  for (const x of [-3.92,-2.78]) {
+    rod([x,stairY(0)+.8,stairZ(0)], [x,8.52,1.5], .04, materials.yellow);
+    rod([x,stairY(0),stairZ(0)], [x,7.69,1.5], .08, materials.steel);
+    for(let i=0;i<19;i+=3) rod([x,stairY(i),stairZ(i)], [x,stairY(i)+.8,stairZ(i)], .035, materials.yellow);
   }
   // Pipework, flanged connections and cooling headers.
   for (const side of [-1, 1]) {
@@ -373,7 +379,7 @@ export function buildCaster() {
       rod([side * 2.55, y, -.85], [side * 1.9, y, -.45], .06, materials.edge);
     }
   }
-  box(3.32, 1.15, 9.5, .55, 1.1, .4, materials.steel);
+  box(3.32, 1.005, 9.5, .55, 1.39, .4, materials.steel);
   for (let i = 0; i < 3; i++) box(3.32 + (i - 1) * .13, 1.33, 9.715, .055, .055, .02, i === 0 ? materials.hot : materials.yellow);
 
   const advanceSlab = createWithdrawal(root, materials.hot, materials.scale, logoMap);
@@ -442,6 +448,6 @@ export function buildCaster() {
     poolGlow.material.opacity = (.94 + Math.sin(seconds*3)*.04)*(1-reveal)*(1-water);
     moldGlow.material.opacity = .61*(1-water);
   };
-  return { root, rollers, flow, advanceSlab, pool, tundishSurface, updateLiquids, tundishFront, steam,
+  return { root, steelMap, rollers, flow, advanceSlab, pool, tundishSurface, updateLiquids, tundishFront, steam,
     textures: [steelMap, hotMap, grateMap, logoMap, plateMap, hazeTexture] };
 }

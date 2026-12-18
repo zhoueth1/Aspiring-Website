@@ -5,7 +5,7 @@ import { storyChapters, profileStop, storyState, peopleStart, peopleEnd } from '
 test('every chapter and every profile link lands on the intended content', () => {
   for (const count of [1, 7, 10]) {
     const chapters = storyChapters(count);
-    assert.deepEqual(chapters.map(c => c.id), ['casting', 'mold', 'water', 'characterization', 'team', 'cooling', 'rollout']);
+    assert.deepEqual(chapters.map(c => c.id), ['casting', 'mold', 'water', 'characterization', 'team', 'cooling', 'rollout', 'rolling', 'coiling', 'transfer', 'galvanizing']);
     for (const { start, stop } of chapters) {
       assert.equal(chapters.findLast(ch => ch.start <= stop).start, start);
     }

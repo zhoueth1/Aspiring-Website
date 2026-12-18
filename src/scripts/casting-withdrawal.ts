@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { bite, slabTip, slabGauge, slabLength } from './processing-state.ts';
 
 // The fixed strand ends inside the exit stand. Only the advancing cut slab
 // can cross that plane onto the table.
 export const CUT_Z = 3.6;
 export const SLAB_Y = .945;
-export const SLAB_THICKNESS = .31;
-const length = 4.8, finalTip = 11.17;
+export const SLAB_THICKNESS = slabGauge;
+const length = slabLength;
 
 export function createWithdrawal(root: THREE.Group, edge: THREE.MeshStandardMaterial, face: THREE.MeshStandardMaterial, logoMap: THREE.Texture) {
   const slab = new THREE.Group(); slab.name = 'cut-slab'; root.add(slab);
@@ -27,13 +28,14 @@ export function createWithdrawal(root: THREE.Group, edge: THREE.MeshStandardMate
   const glow = new THREE.PointLight('#ff5318', 0, 5, 2);
   root.add(glow);
   slab.visible = false;
-  return (pullout: number) => {
+  return (pullout: number, advance=0) => {
     worldCut.copy(cut).applyMatrix4(root.matrixWorld);
-    const tip = THREE.MathUtils.lerp(CUT_Z, finalTip, pullout);
+    const tip = THREE.MathUtils.lerp(CUT_Z, slabTip, pullout) + (bite-slabTip)*advance;
     const exposed = Math.min(tip - CUT_Z, length);
-    slab.visible = exposed > 0;
+    slab.visible = exposed > 0 && advance < 1;
+    logo.material.opacity=1-THREE.MathUtils.smoothstep(advance,0,.76);
     slab.position.set(0, SLAB_Y, tip - length / 2);
     glow.position.set(0, 1.42, tip - exposed / 2);
-    glow.intensity = 12 * THREE.MathUtils.smoothstep(exposed, 0, length * .65);
+    glow.intensity = 12 * (1-advance) * THREE.MathUtils.smoothstep(exposed, 0, length * .65);
   };
 }

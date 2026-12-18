@@ -6,6 +6,10 @@ import { disturbSlosh } from './casting-fluid';
 import { getCastingFrame } from './casting-camera';
 import { smooth, storyState, characterizationStart, peopleStart, peopleEnd, rolloutStart } from './casting-story';
 import { buildCaster } from './casting-model';
+import { storyEnd, processingProgress } from './casting-story';
+import { createProcessingLine } from './processing-machinery';
+import { followLine } from './processing-camera';
+import { feedStart } from './processing-state';
 
 export function initCastingExperience() {
   const track = document.querySelector<HTMLElement>('.scroll-track')!;
@@ -19,6 +23,7 @@ export function initCastingExperience() {
   const counter = document.querySelector('.profile-controls b')!;
   const hint = document.querySelector<HTMLAnchorElement>('.scroll-hint')!;
   const toggle = document.querySelector<HTMLButtonElement>('.motion-toggle')!;
+  const knifeLabel = document.querySelector<HTMLElement>('.knife-label')!;
   const meter = document.querySelector<HTMLElement>('.scroll-meter')!;
   let water = 0, activeProfile = -1;
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,7 +54,7 @@ export function initCastingExperience() {
     water = reduced ? Number(['water', 'characterization', 'team'].includes(chapterId)) : level;
     stage.style.setProperty('--water', String(water));
     stage.style.setProperty('--shadowgraph', String(smooth(.68, 1, water)));
-    meter.style.transform = `scaleX(${p})`;
+    meter.style.transform = `scaleX(${p/storyEnd})`;
     if (chapter !== activeChapter) {
       activeChapter = chapter;
       stage.dataset.chapter = chapterId;
@@ -81,7 +86,11 @@ export function initCastingExperience() {
       smooth(characterizationStart,.403,p)*(1-smooth(.441,peopleStart,p)),
       smooth(peopleStart,peopleStart+.016,p)*(1-smooth(peopleEnd-.016,peopleEnd,p)),
       smooth(.737,.798,p)*(1-smooth(.90,rolloutStart,p)),
-      smooth(rolloutStart,.958,p),
+      smooth(rolloutStart,.958,p)*(1-smooth(.997,1.012,p)),
+      smooth(1.012,1.032,p)*(1-smooth(1.112,1.126,p)),
+      smooth(1.126,1.147,p)*(1-smooth(1.219,1.232,p)),
+      smooth(1.232,1.25,p)*(1-smooth(1.358,1.37,p)),
+      smooth(1.386,1.422,p),
     ];
     panels.forEach((el, i) => {
       const alpha = reduced ? Number(chapter === i) : weights[i];
@@ -93,7 +102,7 @@ export function initCastingExperience() {
   gsap.registerPlugin(ScrollTrigger);
   const state = { progress: 0 };
   const makeTimeline = () => gsap.to(state, {
-    progress: 1, ease: 'none',
+    progress: storyEnd, ease: 'none',
     scrollTrigger: {
       trigger: track, start: 'top top', end: () => '+=' + (track.offsetHeight - stage.offsetHeight),
       scrub: media.matches ? true : .42,
@@ -120,7 +129,7 @@ export function initCastingExperience() {
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
     const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-7, 7, 7, -7, 20, 60);
+    const camera = new THREE.OrthographicCamera(-7, 7, 7, -7, .1, 102);
     // The camera orientation stays fixed; the assembly itself rotates into isometric.
     camera.position.set(0, 0, 40); camera.lookAt(0, 0, 0);
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -142,6 +151,8 @@ export function initCastingExperience() {
     strip.position.set(10,1,2); scene.add(strip);
     const caster = buildCaster(); scene.add(caster.root);
     caster.root.add(key, key.target);
+    const line=createProcessingLine(caster.root,caster.steelMap);
+    const nozzleEnd=new THREE.Vector3();
     const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
     const lastHit = new THREE.Vector3();
     let overSteel = false;
@@ -190,9 +201,11 @@ export function initCastingExperience() {
       if (!paused) seconds += dt;
       const p = progress;
       const aspect = width / Math.max(1,height);
-      const { reveal, pullout, halfHeight, pivotY, pivotZ, pitch } = getCastingFrame(p, aspect, media.matches, captionAbove);
+      const lineP=processingProgress(p,media.matches);
+      const base=getCastingFrame(p,aspect,media.matches,captionAbove);
+      const { reveal, pullout, halfHeight, pivotY, pivotZ, pitch, yaw }=followLine(lineP,aspect,captionAbove,base);
       // Front view → mold close-up → full isometric caster, with reversible extraction.
-      caster.root.rotation.set(pitch, reveal * .78, 0, 'XYZ');
+      caster.root.rotation.set(pitch, yaw, 0, 'XYZ');
       pivot.set(0, pivotY, pivotZ);
       rotatedPivot.copy(pivot).applyEuler(caster.root.rotation);
       caster.root.position.copy(rotatedPivot).negate();
@@ -200,7 +213,9 @@ export function initCastingExperience() {
       camera.left = -halfHeight * aspect; camera.right = halfHeight * aspect;
       camera.top = halfHeight; camera.bottom = -halfHeight; camera.updateProjectionMatrix();
       if (lastProgress !== p) {
-        if (pullout !== lastPullout) {
+        if (pullout !== lastPullout || lineP>=1 || lastProgress>1) {
+          key.target.position.z=Math.max(4.5,pivotZ);
+          key.position.z=key.target.position.z+7;
           renderer!.shadowMap.needsUpdate = true;
           lastPullout = pullout;
         }
@@ -213,14 +228,26 @@ export function initCastingExperience() {
         strip.intensity = 1.15*roomLight;
         caster.root.updateMatrixWorld(true);
         camera.updateMatrixWorld(true);
-        caster.advanceSlab(pullout);
+        caster.advanceSlab(pullout,smooth(1,feedStart,lineP));
+        line.update(lineP);
+        const showKnife=smooth(1.47,1.5,lineP);
+        knifeLabel.style.visibility=showKnife?'visible':'hidden';
+        if(showKnife>0){
+          nozzleEnd.copy(line.target).applyMatrix4(caster.root.matrixWorld).project(camera);
+          const x=(nozzleEnd.x+1)*width/2;
+          knifeLabel.style.left=x+'px';
+          knifeLabel.style.top=(1-nozzleEnd.y)*height/2+'px';
+          knifeLabel.style.opacity=String(showKnife);
+          knifeLabel.style.setProperty('--leader',Math.max(16,Math.min(width*.22,width-x-knifeLabel.offsetWidth-18))+'px');
+        }
         lastProgress = p;
       }
 
       caster.tundishFront.visible = reveal > 0;
       (caster.tundishFront.material as THREE.MeshStandardMaterial).opacity = reveal;
-      caster.updateLiquids(seconds, paused ? 0 : dt, water, media.matches, reveal);
-      if (!paused) for (const { mesh, direction } of caster.rollers) mesh.rotateY(direction*dt*.5);
+      line.tick(lineP,seconds);
+      if(lineP<1.12) caster.updateLiquids(seconds, paused ? 0 : dt, water, media.matches, reveal);
+      if (!paused && lineP<1.2) for (const { mesh, direction } of caster.rollers) mesh.rotateY(direction*dt*.5);
       caster.steam.visible = reveal > 0;
       caster.steam.children.forEach((object, i) => {
         const rise = (seconds * .13 + i * .137) % 1;

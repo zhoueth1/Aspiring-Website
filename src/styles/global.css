@@ -53,7 +53,7 @@ a:hover, button:hover { color: var(--accent) }
 .motion-toggle svg { width: 14px; height: 14px; fill: var(--accent) }
 .motion-toggle[aria-pressed=false] .play, .motion-toggle[aria-pressed=true] .pause { display: none }
 
-.scroll-track { height: 1530svh; position: relative }
+.scroll-track { height: 2445.2svh; position: relative }
 .waypoints { position: absolute; inset: 0 0 100svh; pointer-events: none }
 .waypoints > div { position: absolute; height: 1px }
 .stage {
@@ -219,7 +219,7 @@ h2 { font-size: min(3.7vw, 6.3svh); margin: .34em 0 .42em }
 .scroll-hint { display: flex; gap: 14px; align-items: center; letter-spacing: .08em }
 .scroll-hint svg { width: 35px; height: 35px; padding: 8px; stroke: var(--tint); stroke-width: 1.7; fill: none; border-color: #ffffff4a }
 .scroll-hint:hover svg { border-color: var(--tint) }
-.chapter-nav { display: flex; align-items: stretch; height: 100%; gap: clamp(14px, 2.55vw, 58px) }
+.chapter-nav { display: flex; align-items: stretch; height: 100%; gap: clamp(12px, 1.45vw, 36px) }
 .chapter-nav a { display: flex; align-items: center; gap: .65em; color: #a1a6ad; position: relative }
 .chapter-nav span { color: #80868d; letter-spacing: .035em }
 .chapter-nav b { font-weight: 500 }
@@ -243,6 +243,11 @@ h2 { font-size: min(3.7vw, 6.3svh); margin: .34em 0 .42em }
 .fallback-message { max-width: 260px; line-height: 1.5; color: var(--muted) }
 .scene-ready .scene-fallback, .stage[data-chapter=team] .scene-fallback { display: none }
 
+@media (max-width: 1550px) {
+  .chapter-nav { flex: 1; justify-content: space-between; gap: 0 }
+  .chapter-nav a:not([aria-current]) b { display: none }
+  .scroll-hint { margin-right: 5vw }
+}
 @media (max-width: 1120px) {
   .chapter-nav { gap: 2.1vw }
   .scroll-hint span { display: none }
@@ -280,6 +285,16 @@ h2 { font-size: min(3.7vw, 6.3svh); margin: .34em 0 .42em }
   .chapter .eyebrow { display: none }
   .chapter p:last-of-type, .profile-stack p:last-child { font-size: clamp(13px, 1.8svh, 16px); line-height: 1.4; text-wrap: balance }
   .restart { margin-top: .8em }
+}
+@media (min-height: 571px) and (max-aspect-ratio: 6/5), (min-height: 571px) and (max-width: 800px) {
+  /* Pin the longer coating caption below the header even when the title wraps. */
+  .story > .chapter:last-child {
+    top: 3%;
+    translate: -50% 50%;
+    width: min(90vw, 580px);
+  }
+  .story > .chapter:last-child h2 { font-size: min(7.3vw, 5.2svh, 42px) }
+  .story > .chapter:last-child::before { mask-image: linear-gradient(black 82%, transparent) }
 }
 @media (max-width: 830px) {
   :root { --margin: 5vw; --controls: 60px; --header: 62px }
@@ -320,5 +335,40 @@ h2 { font-size: min(3.7vw, 6.3svh); margin: .34em 0 .42em }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }
-  .scroll-track { height: 860svh }
+  .scroll-track { height: 1346.4svh }
+}
+
+.knife-label {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  color: #fff9f0;
+  background: #101419ed;
+  padding: .61em .9em;
+  border-left: 2px solid var(--accent);
+  font: 600 clamp(10px,.81vw,14px) var(--mono);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  transform: translate(var(--leader),-50%);
+}
+.knife-label::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  height: 1.5px;
+  width: var(--leader);
+  background: #ff9258;
+  box-shadow: 0 1px 2px #08090a;
+}
+@media (max-width: 560px) {
+  .chapter-nav a { padding: 0 .7vw; gap: 3px }
+  .chapter-nav span { font-size: 10px }
+  .chapter-nav a[aria-current] span { display: none }
+  .chapter-nav b { font-size: 11px }
+}
+@media (max-width: 400px) {
+  .chapter-nav a { padding: 0 .4vw }
+  .chapter-nav b { font-size: 10px }
+  .scroll-hint { margin-right: 2vw }
 }
