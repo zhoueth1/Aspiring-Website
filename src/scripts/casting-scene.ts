@@ -170,13 +170,14 @@ export function initCastingExperience() {
     cleanup.push(clearPointer);
     // Model-space pivot is followed by translation, never by camera orbit.
     const pivot = new THREE.Vector3(), rotatedPivot = new THREE.Vector3();
-    let width = 1, height = 1, inView = true, lastTime = 0, seconds = 0;
+    let width = 1, height = 1, captionAbove = false, inView = true, lastTime = 0, seconds = 0;
     let lastProgress = -1, lastPullout = -1;
     on(media, 'change', () => { lastProgress = -1; });
     const resize = () => {
       lastProgress = -1;
       clearPointer();
       width = viewport.clientWidth; height = viewport.clientHeight;
+      captionAbove = getComputedStyle(viewport).getPropertyValue('--caption-position').trim() === 'above';
       renderer!.setSize(width, height, false);
     };
     const observer = new ResizeObserver(resize); observer.observe(viewport); resize();
@@ -189,7 +190,7 @@ export function initCastingExperience() {
       if (!paused) seconds += dt;
       const p = progress;
       const aspect = width / Math.max(1,height);
-      const { reveal, pullout, halfHeight, pivotY, pivotZ, pitch } = getCastingFrame(p, aspect, media.matches);
+      const { reveal, pullout, halfHeight, pivotY, pivotZ, pitch } = getCastingFrame(p, aspect, media.matches, captionAbove);
       // Front view → mold close-up → full isometric caster, with reversible extraction.
       caster.root.rotation.set(pitch, reveal * .78, 0, 'XYZ');
       pivot.set(0, pivotY, pivotZ);

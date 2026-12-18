@@ -248,15 +248,16 @@ h2 { font-size: min(3.7vw, 6.3svh); margin: .34em 0 .42em }
   .scroll-hint span { display: none }
 }
 @media (max-aspect-ratio: 6/5), (max-width: 800px) {
+  .scene-viewport { --caption-position: above }
   .scene-viewport canvas {
     mask-image: linear-gradient(to bottom,
       rgb(0 0 0 / calc(1 - var(--water) * .95)),
-      rgb(0 0 0 / calc(1 - var(--water) * .85)) 23%,
-      black 41% 76%,
+      rgb(0 0 0 / calc(1 - var(--water) * .85)) 20%,
+      black 30% 84%,
       rgb(0 0 0 / calc(1 - var(--water) * .87)));
   }
   .chapter { width: min(90vw, 460px); left: 50%; top: 13%; text-align: center; translate: -50% 0 }
-  .chapter::before { inset: -65% -28% }
+  .chapter::before { inset: -65% -28% -35%; mask-image: linear-gradient(black 76%, transparent) }
   .characterization .chapter { translate: -50% -50% }
   .characterization h2 { font-size: min(7.25vw, 5svh) }
   .rim-trace {
@@ -301,6 +302,7 @@ h2 { font-size: min(3.7vw, 6.3svh); margin: .34em 0 .42em }
   .eyebrow { font-size: 9px }
 }
 @media (max-height: 570px) {
+  .scene-viewport { --caption-position: side }
   :root { --header: 44px; --controls: 42px }
   .intro .eyebrow, .chapter .eyebrow, .chapter p:last-of-type, .restart { display: none }
   .chapter { left: 3vw; top: 42%; width: 20vw; translate: 0; text-align: left }

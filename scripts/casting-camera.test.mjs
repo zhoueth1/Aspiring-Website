@@ -56,3 +56,16 @@ test('reduced motion uses static views and reverse scrolling gives the same fram
     }
   }
 });
+
+test('stacked captions leave room for the highest crest and the mold floor', () => {
+  for (const ratio of [.48, .75, 1, 1.22, 1.45, 1.78]) {
+    for (const reduced of [false, true]) {
+      const frame = getCastingFrame(water.stop,ratio,reduced,true);
+      assert.deepEqual(frame,getCastingFrame(mold.stop,ratio,reduced,true));
+      const screenY = y => .5 + (frame.pivotY - y)/(2*frame.halfHeight);
+      assert.ok(screenY(6.83 + .12) > .30);
+      assert.ok(screenY(3.97) < .95);
+      assert.ok(frame.halfHeight * ratio > 1.7);
+    }
+  }
+});
